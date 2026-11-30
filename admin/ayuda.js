@@ -3,6 +3,8 @@
    (formato AAAA-MM-DD-n) y sube ?v= de ayuda.js en admin/index.html. Al abrir Ayuda se apaga el círculo rojo. */
 window.PX_AYUDA = {
   novedades: [
+    { id: '2026-11-30-1', fecha: '2026-11-30', titulo: 'Eventos del calendario más compactos',
+      items: ['En la tarjeta del calendario de la intranet cada evento se muestra con un máximo de 2 líneas. El detalle completo sigue visible al pasar el cursor sobre el día o el evento.'] },
     { id: '2026-11-20-7', fecha: '2026-11-20', titulo: 'Backoffice optimizado para celular',
       items: ['Barra superior compacta y fija: logo, tu cuenta, tema y Salir, con los módulos en una fila que se desliza hacia los lados.', 'Más espacio para trabajar: botones de las listas en una sola línea, campos de fecha y hora a todo el ancho y teclado sin zoom automático en iPhone.'] },
     { id: '2026-11-20-6', fecha: '2026-11-20', titulo: 'Noticias más largas y con párrafos',

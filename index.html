@@ -173,6 +173,7 @@
   #tip .tl { display: flex; align-items: center; gap: 6px; } #tip .tl + .tl { margin-top: 4px; } #tip svg { color: var(--terracota); }
   .ev { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: var(--muted); line-height: 1.4; }
   .ev svg { color: var(--terracota); margin-top: 1px; } .ev b { color: var(--fg); font-weight: 500; } .ev .dd { font-family: var(--font-mono); color: var(--subtle); min-width: 38px; }
+  .ev > span:last-child { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } /* máximo 2 líneas por evento */
   .evs { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; display: grid; gap: 8px; }
   .ev-none { font-size: 12px; color: var(--subtle); text-align: center; padding: 4px 0; }
 
@@ -507,7 +508,7 @@
     if (!monthList.length) { box.appendChild(h('div', { class: 'ev-none' }, 'Sin eventos este mes')); return; }
     monthList.forEach(function (x) {
       box.appendChild(h('div', { class: 'ev' }, h('span', { class: 'dd' }, String(x.d).padStart(2, '0') + '/' + String(m + 1).padStart(2, '0')),
-        h('span', null, emo(x.e)), h('span', null, h('b', null, evLabel(x.e)), x.e.description ? h('span', null, ' — ' + x.e.description) : null)));
+        h('span', null, emo(x.e)), h('span', { title: evLabel(x.e) + (x.e.description ? ' — ' + x.e.description : '') }, h('b', null, evLabel(x.e)), x.e.description ? h('span', null, ' — ' + x.e.description) : null)));
     });
   }
   $('prev').onclick = function () { ref.setMonth(ref.getMonth() - 1); renderCal(); };
