@@ -3,6 +3,8 @@
    (formato AAAA-MM-DD-n) y sube ?v= de ayuda.js en admin/index.html. Al abrir Ayuda se apaga el círculo rojo. */
 window.PX_AYUDA = {
   novedades: [
+    { id: '2026-12-17-1', fecha: '2026-12-17', titulo: 'Imágenes de noticias en formato único 1000 × 1280',
+      items: ['Todas las imágenes de las noticias ahora tienen el mismo formato vertical de 1000 × 1280 px. Al subir una, el editor muestra ese marco fijo para que ajustes el Zoom y arrastres la imagen.', 'Las tarjetas de la intranet muestran ese formato y, al hacer clic, la noticia se abre con la imagen completa junto al texto.', 'Las noticias anteriores se muestran en el mismo marco (pueden verse recortadas); usa "Reencuadrar la actual" para ajustarlas.'] },
     { id: '2026-11-30-1', fecha: '2026-11-30', titulo: 'Eventos del calendario más compactos',
       items: ['En la tarjeta del calendario de la intranet cada evento se muestra con un máximo de 2 líneas. El detalle completo sigue visible al pasar el cursor sobre el día o el evento.'] },
     { id: '2026-11-20-7', fecha: '2026-11-20', titulo: 'Backoffice optimizado para celular',
@@ -40,7 +42,7 @@ window.PX_AYUDA = {
       'Con "+ Agregar elemento" creas uno. Elige su tipo: sección de la página, enlace a una dirección web (https:// o mailto:) o una herramienta de la lista.',
       'Las flechas suben y bajan el orden; el lápiz edita; la papelera elimina. Un elemento puede ocultarse sin borrarlo. El menú superior admite un solo nivel de submenús.'] },
     { t: 'Noticias', p: [
-      'Con "+ Nueva noticia" escribes título y texto (con formato en vivo; el texto admite párrafos con Enter y hasta 1800 caracteres), eliges categoría y fecha, y subes una imagen que encuadras con Zoom y Alto.',
+      'Con "+ Nueva noticia" escribes título y texto (con formato en vivo; el texto admite párrafos con Enter y hasta 1800 caracteres), eliges categoría y fecha, y subes una imagen. Todas las imágenes de noticias usan el mismo formato vertical de 1000 × 1280 px: en el editor ajustas el Zoom y arrastras para encuadrarla.',
       'El estado Borrador no se ve en la intranet; Publicada sí.',
       'La intranet muestra solo 2 noticias: las Destacadas. En "Destacadas en la intranet" eliges cuáles son. Solo se pueden destacar noticias publicadas, y si despublicas una destacada, el cupo queda libre.'] },
     { t: 'Calendario', p: [

@@ -318,6 +318,7 @@
       im.onload = function () {
         URL.revokeObjectURL(url);
         var vw = Math.min(560, window.innerWidth - 80), alto = opts.alto, vh = Math.round(vw * alto / opts.refW);
+        if (opts.fixed) { vw = Math.max(200, Math.min(vw, Math.floor((window.innerHeight - 300) * opts.refW / alto))); vh = Math.round(vw * alto / opts.refW); } // formato fijo: que quepa en pantalla
         var cv = h('canvas', { width: vw, height: vh }), ctx = cv.getContext('2d');
         var st = { m: 1, x: 0, y: 0 }; // m: zoom (1 = cubre el espacio); x,y: desplazamiento
         function cover() { return Math.max(vw / im.width, vh / im.height); }
@@ -336,8 +337,8 @@
         var ok = h('button', { class: 'b pri', type: 'button' }, 'Usar esta imagen'), no = h('button', { class: 'b', type: 'button' }, 'Cancelar');
         var ov = h('div', { class: 'ov', role: 'dialog', 'aria-modal': 'true' }, h('div', { class: 'dlg' }, h('h2', null, opts.title || 'Encuadra la imagen'), cv,
           h('div', { class: 'tb' }, h('label', { style: 'min-width:40px;margin:0' }, 'Zoom'), zoom),
-          h('div', { class: 'tb' }, h('label', { style: 'min-width:40px;margin:0' }, 'Alto'), altoR, altoV),
-          h('p', { class: 'eyebrow' }, 'Arrastra la imagen para ajustar qué parte se ve.'), h('div', { class: 'actions' }, ok, no)));
+          opts.fixed ? null : h('div', { class: 'tb' }, h('label', { style: 'min-width:40px;margin:0' }, 'Alto'), altoR, altoV),
+          h('p', { class: 'eyebrow' }, opts.fixed ? 'Formato fijo de ' + opts.refW + ' × ' + opts.alto + ' px. Arrastra la imagen y usa el Zoom para ajustar qué parte se ve.' : 'Arrastra la imagen para ajustar qué parte se ve.'), h('div', { class: 'actions' }, ok, no)));
         function close(v) { document.removeEventListener('keydown', onKey); ov.remove(); resolve(v); }
         function onKey(e) { if (e.key === 'Escape') close(null); }
         document.addEventListener('keydown', onKey);
@@ -590,7 +591,7 @@
       var date = h('input', { type: 'date', value: d.published_on });
       var st = h('select', null, h('option', { value: 'draft' }, 'Borrador (no visible)'), h('option', { value: 'published' }, 'Publicada')); st.value = d.status;
       var imgPath = d.image_path || '', uploaded = [];
-      var prev = h('div', { class: 'preview', style: 'aspect-ratio:auto;height:180px;background-repeat:no-repeat' });
+      var prev = h('div', { class: 'preview', style: 'aspect-ratio:1000/1280;max-width:240px;background-repeat:no-repeat' });
       function paint() { var u = PX.mediaUrl(CFG, imgPath); prev.textContent = ''; prev.style.backgroundImage = u ? 'url("' + u + '")' : ''; if (!u) prev.textContent = 'Sin imagen'; }
       paint();
       var file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' }), rm = h('button', { class: 'b dng', type: 'button' }, 'Quitar imagen');
@@ -601,7 +602,7 @@
       async function processFile(f) {
         setMsg(out2, '', 'Procesando imagen…');
         try {
-          var ed = await imageEditor(f, { refW: 320, alto: 180, altoMin: 100, altoMax: 320, outW: 1280, title: 'Encuadra la imagen de la noticia' }); if (!ed) { setMsg(out2, '', ''); return; }
+          var ed = await imageEditor(f, { refW: 1000, alto: 1280, altoMin: 1280, altoMax: 1280, outW: 1000, fixed: true, title: 'Encuadra la imagen de la noticia (1000 × 1280)' }); if (!ed) { setMsg(out2, '', ''); return; }
           var blob = ed.blob;
           var name = crypto.randomUUID() + '.jpg';
           var up = await sb.storage.from('media').upload(name, blob, { contentType: 'image/jpeg', upsert: false });
@@ -634,7 +635,7 @@
       formBox.append(h('div', { class: 'box' }, h('h2', null, isNew ? 'Nueva noticia' : 'Editar noticia'),
         weightField('Título', title), weightField('Texto', body),
         h('div', { class: 'grid2' }, field('Categoría', cat), field('Fecha', date)), dl, field('Estado', st),
-        h('label', null, 'Imagen'), prev, h('div', { class: 'actions' }, file, reframe, rm),
+        h('label', null, 'Imagen'), prev, h('p', { class: 'eyebrow', style: 'margin-top:8px' }, 'Formato único de las noticias: 1000 × 1280 px (vertical). JPG, PNG o WebP.'), h('div', { class: 'actions' }, file, reframe, rm),
         h('div', { class: 'actions' }, save, cancel), out2));
       formBox.firstChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }

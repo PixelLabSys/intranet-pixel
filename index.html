@@ -58,6 +58,8 @@
   #nmodal { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.65); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
   #nmodal.hidden { display: none; }
   #nmodal .dlg { position: relative; width: 100%; max-width: 760px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 14px; }
+  #nmodal .dlg.con-img { max-width: 960px; }
+  @media (min-width: 760px) { #nmodal .dlg.con-img { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); } #nmodal .dlg.con-img img.full { border-radius: 14px 0 0 14px; align-self: start; } #nmodal .dlg.con-img .txt { padding-top: 32px; } }
   #nmodal .dlg img.full { display: block; width: 100%; height: auto; border-radius: 14px 14px 0 0; }
   #nmodal .dlg .txt { padding: 24px 28px 28px; }
   #nmodal h2 { font-size: 24px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; margin: 4px 0 14px; }
@@ -140,9 +142,9 @@
   .nw { display: flex; flex-direction: column; }
   .news { flex: 1; grid-auto-rows: 1fr; }
   .two > div { display: flex; flex-direction: column; } .two > div > .box.cal { flex: 1; }
-  .nw .img { background: var(--chip); border-bottom: 1px solid var(--border); line-height: 0; }
-  .nw .img img { display: block; width: 100%; height: auto; }
-  .nw .img.empty { height: 150px; display: grid; place-items: center; }
+  .nw .img { background: var(--chip); border-bottom: 1px solid var(--border); line-height: 0; aspect-ratio: 1000 / 1280; overflow: hidden; }
+  .nw .img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .nw .img.empty { display: grid; place-items: center; }
   .nw .img img.ph { width: 46px; }
   .nw .b { padding: 16px 20px 20px; flex: 1; display: flex; flex-direction: column; }
   .nw h3 { margin: 6px 0; font-size: 14px; font-weight: 500; line-height: 1.35; }
@@ -443,7 +445,7 @@
     var m = $('nmodal'); lastFocus = from; m.textContent = '';
     var x = h('button', { class: 'x', type: 'button', 'aria-label': 'Cerrar' }, '×'); x.onclick = closeNews;
     var t = h('h2', { id: 'nm-title' }, PX.rich(n.title));
-    var dlg = h('div', { class: 'dlg' }, x,
+    var dlg = h('div', { class: 'dlg' + (img ? ' con-img' : '') }, x,
       img ? h('img', { class: 'full', src: img, alt: '' }) : null,
       h('div', { class: 'txt' }, n.category ? h('p', { class: 'eyebrow' }, n.category) : null, t, h('p', { class: 'cuerpo' }, PX.rich(n.body)), h('div', { class: 'fecha' }, fmtDate(n.published_on))));
     m.onclick = function (e) { if (e.target === m) closeNews(); };
