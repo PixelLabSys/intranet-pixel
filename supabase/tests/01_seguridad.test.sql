@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(57);
+select plan(59);
 
 -- Datos de prueba (como postgres; el seed ya cargó contenido)
 insert into auth.users (id, aud, role, email, email_confirmed_at) values
@@ -81,6 +81,8 @@ select lives_ok($$ insert into public.tools (category_id, name, url) values ('00
 select throws_ok($$ insert into public.tools (category_id, name, url) values ('00000000-0000-4000-8000-000000000001','Mala','javascript:alert(1)') $$, '23514', null, 'admin: rechaza javascript: en tools');
 select throws_ok($$ insert into public.tools (category_id, name, url) values ('00000000-0000-4000-8000-000000000001','Mala','http://inseguro.com') $$, '23514', null, 'admin: rechaza http:// (solo https)');
 select throws_ok($$ insert into public.tools (category_id, name, url) values ('00000000-0000-4000-8000-000000000001','Mala','https://a.com/ b') $$, '23514', null, 'admin: rechaza URL con espacio');
+select lives_ok($$ insert into public.tools (category_id, name, url, coming_soon) values ('00000000-0000-4000-8000-000000000001','Pronto',null,true) $$, 'admin: herramienta Próximamente sin enlace');
+select throws_ok($$ insert into public.tools (category_id, name, url) values ('00000000-0000-4000-8000-000000000001','SinUrl',null) $$, '23514', null, 'admin: sin Próximamente exige enlace');
 select throws_ok($$ insert into public.menu_items (zone,label,kind,target) values ('top','x','url','javascript:alert(1)') $$, '23514', null, 'admin: rechaza javascript: en menús');
 select throws_ok($$ insert into public.menu_items (zone,label,kind,target) values ('top','x','anchor','#otro') $$, '23514', null, 'admin: rechaza ancla fuera de catálogo');
 select throws_ok($$ insert into public.tools (category_id, name, icon, url) values ('00000000-0000-4000-8000-000000000001','x','hack','https://ok.com') $$, '23514', null, 'admin: rechaza ícono fuera de catálogo');

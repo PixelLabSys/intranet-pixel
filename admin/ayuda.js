@@ -3,6 +3,8 @@
    (formato AAAA-MM-DD-n) y sube ?v= de ayuda.js en admin/index.html. Al abrir Ayuda se apaga el círculo rojo. */
 window.PX_AYUDA = {
   novedades: [
+    { id: '2026-12-18-1', fecha: '2026-12-18', titulo: 'Herramientas "Próximamente"',
+      items: ['Ahora puedes crear una herramienta que aún no está en línea: marca "Próximamente" y no necesitas enlace.', 'En la intranet aparece con otro color (violeta), borde punteado y la etiqueta "Próximamente", y no se puede abrir. Cuando salga al aire, edítala, desmarca la casilla y escribe el enlace.'] },
     { id: '2026-12-17-1', fecha: '2026-12-17', titulo: 'Imágenes de noticias en formato único 1000 × 1280',
       items: ['Todas las imágenes de las noticias ahora tienen el mismo formato vertical de 1000 × 1280 px. Al subir una, el editor muestra ese marco fijo para que ajustes el Zoom y arrastres la imagen.', 'Las tarjetas de la intranet muestran ese formato y, al hacer clic, la noticia se abre con la imagen completa junto al texto.', 'Las noticias anteriores se muestran en el mismo marco (pueden verse recortadas); usa "Reencuadrar la actual" para ajustarlas.'] },
     { id: '2026-11-30-1', fecha: '2026-11-30', titulo: 'Eventos del calendario más compactos',
@@ -52,6 +54,7 @@ window.PX_AYUDA = {
     { t: 'Herramientas', p: [
       'Las herramientas se agrupan en categorías, que son las pestañas de la sección "Nuestras herramientas".',
       'Crea o renombra categorías, y dentro de cada una agrega herramientas con nombre, ícono y enlace (debe empezar por https://). Se pueden ordenar con las flechas, ocultar o eliminar.',
+      'Si una herramienta todavía no está disponible, marca "Próximamente": no pide enlace y en la intranet se ve en violeta con la etiqueta "Próximamente", sin poder abrirse. Al lanzarla, desmarca la casilla y agrega el enlace.',
       'Una categoría con herramientas no se puede eliminar: primero mueve o elimina sus herramientas.'] },
     { t: 'Accesos: quién puede ver la intranet', p: [
       'La intranet pide entrar con Google. Entra quien tenga un correo de los dominios de la lista (hoy pixel-g.com y pxl-g.com) o esté en la lista de correos individuales (por ejemplo un Gmail).',

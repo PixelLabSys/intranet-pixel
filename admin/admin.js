@@ -805,7 +805,7 @@
         list.forEach(function (t, i) {
           var uses = menus.filter(function (m) { return m.tool_id === t.id; }).length;
           box.append(h('div', { class: 'row' }, h('span', { class: 'ico', style: 'width:32px;height:32px;display:grid;place-items:center;color:var(--terracota)' }, PX.svgIcon(t.icon, 18)),
-            h('div', { class: 'grow' }, h('div', null, t.name), h('div', { class: 'sub' }, t.url)),
+            h('div', { class: 'grow' }, h('div', null, t.name), h('div', { class: 'sub' }, t.coming_soon ? 'Próximamente (sin enlace)' : t.url)),
             ib('Subir', 'up', function () { reorder('tools', list, t, -1); }, i === 0), ib('Bajar', 'down', function () { reorder('tools', list, t, 1); }, i === list.length - 1),
             ib('Editar', 'edit', function () { toolForm(t); }), visBtn('tools', t),
             ib('Eliminar', 'trash', async function () {
@@ -831,17 +831,20 @@
       formBox.firstChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function toolForm(t, catId) {
-      var d = t || { name: '', icon: 'link', url: '', category_id: catId || (cats[0] && cats[0].id) };
-      var name = h('input', { type: 'text', maxlength: 80, value: d.name }), url = h('input', { type: 'url', placeholder: 'https://…', value: d.url });
+      var d = t || { name: '', icon: 'link', url: '', coming_soon: false, category_id: catId || (cats[0] && cats[0].id) };
+      var name = h('input', { type: 'text', maxlength: 80, value: d.name }), url = h('input', { type: 'url', placeholder: 'https://…', value: d.url || '' });
+      var soon = h('input', { type: 'checkbox' }); soon.checked = !!d.coming_soon;
+      var soonRow = h('label', { style: 'display:flex;gap:8px;align-items:center;margin:4px 0 12px;cursor:pointer' }, soon, h('span', null, 'Próximamente (aún sin enlace; se muestra con otro color y no se puede abrir)'));
+      function syncSoon() { url.disabled = soon.checked; url.placeholder = soon.checked ? 'No necesita enlace' : 'https://…'; } soon.onchange = syncSoon; syncSoon();
       var icon = h('select'); PX.ICON_KEYS.forEach(function (k) { icon.append(h('option', { value: k }, PX.ICON_LABELS[k] || k)); }); icon.value = d.icon;
       var pv = h('span', { class: 'ico', style: 'width:40px;height:40px;display:grid;place-items:center;color:var(--terracota);border:1px solid var(--border);border-radius:8px' });
       function paint() { pv.textContent = ''; pv.append(PX.svgIcon(icon.value, 22)); } icon.onchange = paint; paint();
       var cat = h('select'); cats.forEach(function (c) { cat.append(h('option', { value: c.id }, c.label)); }); cat.value = d.category_id;
       var out2 = h('div'), save = h('button', { class: 'b pri', type: 'button' }, 'Guardar'), cancel = h('button', { class: 'b', type: 'button' }, 'Cancelar'); cancel.onclick = function () { formBox.textContent = ''; };
       save.onclick = async function () {
-        var rec = { name: name.value.trim(), icon: icon.value, url: url.value.trim(), category_id: cat.value };
+        var rec = { name: name.value.trim(), icon: icon.value, url: soon.checked ? null : url.value.trim(), coming_soon: soon.checked, category_id: cat.value };
         if (!rec.name) return setMsg(out2, 'err', 'Escribe el nombre.');
-        if (!/^https:\/\/\S+$/.test(rec.url) || !PX.safeUrl(rec.url)) return setMsg(out2, 'err', 'La dirección debe empezar por https://');
+        if (!rec.coming_soon && (!/^https:\/\/\S+$/.test(rec.url) || !PX.safeUrl(rec.url))) return setMsg(out2, 'err', 'La dirección debe empezar por https://');
         busy(save, true); var r;
         if (!t) { rec.position = tools.filter(function (x) { return x.category_id === rec.category_id; }).length; r = await sb.from('tools').insert(rec).select('id'); }
         else {
@@ -853,7 +856,7 @@
         formBox.textContent = ''; setMsg(out, 'ok', 'Guardado.'); load();
       };
       formBox.textContent = '';
-      formBox.append(h('div', { class: 'box' }, h('h2', null, t ? 'Editar herramienta' : 'Nueva herramienta'), field('Nombre', name), field('Enlace', url),
+      formBox.append(h('div', { class: 'box' }, h('h2', null, t ? 'Editar herramienta' : 'Nueva herramienta'), field('Nombre', name), soonRow, field('Enlace', url),
         h('div', { class: 'grid2' }, field('Categoría', cat), h('div', null, h('label', null, 'Ícono'), h('div', { class: 'actions', style: 'margin-top:0' }, icon, pv))),
         h('div', { class: 'actions' }, save, cancel), out2));
       formBox.firstChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
