@@ -1,4 +1,4 @@
-// Copia (solo lectura) los manuales de Notion a Supabase. Solo la invoca un administrador (public.can_write()).
+// Copia (solo lectura) los manuales de Notion a Supabase. La invoca un administrador (public.can_write()) o el cron de cada hora (x-cron-secret).
 // Secretos: NOTION_TOKEN (integracion interna con permiso de leer contenido). NOTION_API_URL es opcional, para pruebas.
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.117.3";
 
@@ -165,12 +165,22 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
 
   const url = Deno.env.get("SUPABASE_URL")!;
-  const caller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
-  const { data: allowed, error: permErr } = await caller.rpc("can_write");
-  if (permErr || allowed !== true) return json({ error: "No autorizado" }, 403);
+  const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const secret = req.headers.get("x-cron-secret");
+  if (secret) {
+    const { data: ok } = await db.rpc("cron_secret_ok", { p_secret: secret });
+    if (ok !== true) return json({ error: "No autorizado" }, 403);
+  } else {
+    const caller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
+    const { data: allowed, error: permErr } = await caller.rpc("can_write");
+    if (permErr || allowed !== true) return json({ error: "No autorizado" }, 403);
+  }
   if (!Deno.env.get("NOTION_TOKEN")) return json({ error: "Falta el secreto NOTION_TOKEN en Supabase" }, 500);
 
-  const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  // Dos sincronizaciones a la vez duplicarian trabajo: si hay una en curso, no se inicia otra.
+  const { data: running } = await db.from("manual_sync").select("id").is("finished_at", null)
+    .gt("started_at", new Date(Date.now() - 180_000).toISOString()).limit(1);
+  if (running?.length) return json({ error: "Ya hay una sincronización en curso. Espera un par de minutos." }, 409);
   const { data: groups, error } = await db.from("manual_groups").select("*").eq("visible", true).order("position");
   if (error) return json({ error: "No se pudieron leer los grupos" }, 500);
   const { data: run } = await db.from("manual_sync").insert({}).select("id").single();

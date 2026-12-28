@@ -60,7 +60,7 @@ window.PX_AYUDA = {
       'Una categoría con herramientas no se puede eliminar: primero mueve o elimina sus herramientas.'] },
     { t: 'Manuales', p: [
       'El contenido se escribe en Notion. Cada grupo es una página de Notion compartida con la conexión "Intranet Pixel"; sus subpáginas son los manuales y las páginas "Plantilla" no se copian.',
-      'Después de cambiar algo en Notion pulsa "Sincronizar ahora". Para un video, pega el enlace del archivo de Drive y pulsa "Guardar video"; quien lo vea necesita permiso en Drive.'] },
+      'Los cambios de Notion se copian solos cada hora; si los necesitas ya, pulsa "Sincronizar ahora". Para un video, pega el enlace del archivo de Drive y pulsa "Guardar video"; quien lo vea necesita permiso en Drive.'] },
     { t: 'Accesos: quién puede ver la intranet', p: [
       'La intranet pide entrar con Google. Entra quien tenga un correo de los dominios de la lista (hoy pixel-g.com y pxl-g.com) o esté en la lista de correos individuales (por ejemplo un Gmail).',
       'Agrega o quita en cada lista con "Agregar" y "Quitar". No se admiten dominios públicos como gmail.com o hotmail.com: para esas personas usa correos individuales.',

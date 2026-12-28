@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(9);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'admin@pixel.test', now()),
@@ -29,6 +29,8 @@ select throws_ok($$ update public.manuals set content = '[]' $$, '42501', null, 
 select throws_ok($$ update public.manuals set video_url = 'https://youtu.be/x' $$, '23514', null, 'admin: solo enlaces de Drive');
 select lives_ok($$ update public.manuals set video_url = 'https://drive.google.com/file/d/abc_123/view' where title = 'Visible' $$, 'admin: pone un video');
 select results_eq($$ select video_version from public.manuals where title = 'Visible' $$, $$ values (1) $$, 'video: sube la versión');
+
+select throws_ok($$ select public.cron_secret_ok('x') $$, '42501', null, 'cron: la clave no se puede probar desde una sesión');
 
 select * from finish();
 rollback;

@@ -872,7 +872,7 @@
   }
   async function modManuals(root) {
     root.append(h('p', { class: 'eyebrow' }, 'Procesos'), h('h1', null, 'Manuales'),
-      h('p', { class: 'sub' }, 'El contenido se escribe en Notion. Aquí eliges qué páginas se copian, sincronizas y pones los videos.'));
+      h('p', { class: 'sub' }, 'El contenido se escribe en Notion y se copia solo cada hora. Aquí eliges qué páginas se copian, sincronizas al instante y pones los videos.'));
     var out = h('div'), groupBox = h('div', { class: 'box' }), listBox = h('div'), info = h('p', { class: 'eyebrow' });
     var sync = h('button', { class: 'b pri', type: 'button' }, 'Sincronizar ahora');
     root.append(out, h('div', { class: 'box' }, h('h2', null, 'Sincronización'), info, h('div', { class: 'actions' }, sync)), groupBox, listBox);
