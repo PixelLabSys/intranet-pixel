@@ -17,6 +17,8 @@ flowchart LR
 - `manual_sync`: inicio, fin, resultado y errores de cada sincronización.
 
 ## Reglas
+- Las subpáginas de un manual se leen dentro de él (`parent_id`); no tienen tarjeta propia.
+- La página vive en `index.html` (vista `#manuales`), con su código en `assets/manuales.js`.
 - Lectura solo para miembros; escritura de contenido solo por la función; admins editan grupos, visibilidad y video.
 - El token de Notion es un secreto de la función (`NOTION_TOKEN`). Nunca en el repositorio ni en el navegador.
 - Solo se reprocesan las páginas con fecha de edición nueva, por lotes (límite de Notion: unas 3 peticiones por segundo).
@@ -25,7 +27,7 @@ flowchart LR
 - Solo se ocultan manuales cuando la sincronización del grupo terminó completa.
 
 ## Riesgos
-- Videos (decisión 2026-12-28): Drive en lugar de YouTube, porque un video "No listado" lo ve cualquiera con el enlace. El permiso del video lo controla Drive, no la intranet: quien entra con correo externo necesita que se le comparta. Si el reproductor incrustado no carga, botón "Abrir en Drive". Solo se aceptan enlaces `https://drive.google.com/file/d/<id>`.
+- Videos (decisión 2026-12-28): Drive en lugar de YouTube, porque un video "No listado" lo ve cualquiera con el enlace. El permiso del video lo controla Drive, no la intranet: quien entra con correo externo necesita que se le comparta. El video se abre en Drive en una pestaña nueva (sin reproductor incrustado). Solo se aceptan enlaces `https://drive.google.com/file/d/<id>`.
 - La estructura real de Notion aún no se ha inspeccionado: validar con una primera lectura antes de construir la vista.
 - Manuales muy largos o con muchas imágenes pueden exceder el tiempo de la función: procesar por lotes y reanudar.
 

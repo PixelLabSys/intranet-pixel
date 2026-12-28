@@ -3,6 +3,8 @@
    (formato AAAA-MM-DD-n) y sube ?v= de ayuda.js en admin/index.html. Al abrir Ayuda se apaga el círculo rojo. */
 window.PX_AYUDA = {
   novedades: [
+    { id: '2026-12-28-1', fecha: '2026-12-28', titulo: 'Nuevo módulo: Manuales de Procesos',
+      items: ['La intranet tiene el menú "Manuales", con los procesos copiados desde Notion, buscador y filtro por grupo.', 'En "Manuales" del backoffice agregas grupos, sincronizas, ocultas manuales y pegas el enlace de cada video en Drive.'] },
     { id: '2026-12-18-1', fecha: '2026-12-18', titulo: 'Herramientas "Próximamente"',
       items: ['Ahora puedes crear una herramienta que aún no está en línea: marca "Próximamente" y no necesitas enlace.', 'En la intranet aparece con otro color (violeta), borde punteado y la etiqueta "Próximamente", y no se puede abrir. Cuando salga al aire, edítala, desmarca la casilla y escribe el enlace.'] },
     { id: '2026-12-17-1', fecha: '2026-12-17', titulo: 'Imágenes de noticias en formato único 1000 × 1280',
@@ -56,6 +58,9 @@ window.PX_AYUDA = {
       'Crea o renombra categorías, y dentro de cada una agrega herramientas con nombre, ícono y enlace (debe empezar por https://). Se pueden ordenar con las flechas, ocultar o eliminar.',
       'Si una herramienta todavía no está disponible, marca "Próximamente": no pide enlace y en la intranet se ve en violeta con la etiqueta "Próximamente", sin poder abrirse. Al lanzarla, desmarca la casilla y agrega el enlace.',
       'Una categoría con herramientas no se puede eliminar: primero mueve o elimina sus herramientas.'] },
+    { t: 'Manuales', p: [
+      'El contenido se escribe en Notion. Cada grupo es una página de Notion compartida con la conexión "Intranet Pixel"; sus subpáginas son los manuales y las páginas "Plantilla" no se copian.',
+      'Después de cambiar algo en Notion pulsa "Sincronizar ahora". Para un video, pega el enlace del archivo de Drive y pulsa "Guardar video"; quien lo vea necesita permiso en Drive.'] },
     { t: 'Accesos: quién puede ver la intranet', p: [
       'La intranet pide entrar con Google. Entra quien tenga un correo de los dominios de la lista (hoy pixel-g.com y pxl-g.com) o esté en la lista de correos individuales (por ejemplo un Gmail).',
       'Agrega o quita en cada lista con "Agregar" y "Quitar". No se admiten dominios públicos como gmail.com o hotmail.com: para esas personas usa correos individuales.',

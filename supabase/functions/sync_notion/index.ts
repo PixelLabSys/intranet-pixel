@@ -109,13 +109,14 @@ async function image(b: Block, v: any, ctx: { db: SupabaseClient; manual: string
 }
 
 async function syncGroup(db: SupabaseClient, group: any, deadline: number): Promise<number> {
-  const { data: known, error } = await db.from("manuals").select("id,notion_page_id,edited_at,is_section,content").eq("group_id", group.id);
+  const { data: known, error } = await db.from("manuals").select("id,notion_page_id,parent_id,edited_at,is_section").eq("group_id", group.id);
   if (error) throw error;
   const byPage = new Map((known ?? []).map((m) => [m.notion_page_id, m]));
   const seen: string[] = [];
   let updated = 0, position = 0;
 
-  const walk = async (pages: Block[], section: string | null, depth: number) => {
+  // parent: el manual que contiene la subpagina (null = tarjeta propia).
+  const walk = async (pages: Block[], section: string | null, parent: string | null, depth: number) => {
     for (const p of pages) {
       const pid = clean(p.id);
       const title = String(p.child_page?.title ?? "").trim() || "Sin título";
@@ -123,9 +124,10 @@ async function syncGroup(db: SupabaseClient, group: any, deadline: number): Prom
       const old = byPage.get(pid);
       seen.push(pid);
       const pos = position++;
-      const same = old && !old.is_section && old.edited_at && Date.parse(old.edited_at) === Date.parse(p.last_edited_time);
+      // Un manual con subpaginas se revisa siempre (editar una hija no cambia la fecha de la madre).
+      const same = old && !old.is_section && !(known ?? []).some((m) => m.parent_id === old.id) && old.edited_at && Date.parse(old.edited_at) === Date.parse(p.last_edited_time);
       if (same) {
-        const r = await db.from("manuals").update({ title, section, position: pos, removed: false }).eq("id", old.id);
+        const r = await db.from("manuals").update({ title, section, parent_id: parent, position: pos, removed: false }).eq("id", old.id);
         if (r.error) throw r.error;
         continue;
       }
@@ -135,20 +137,19 @@ async function syncGroup(db: SupabaseClient, group: any, deadline: number): Prom
       // Una pagina que solo contiene subpaginas es una subseccion, no un manual.
       const isSection = ctx.pages.length > 0 && content.every((n) => n.t === "divider" || (n.t === "p" && !(n.r as Node[]).some((x) => String(x.s).trim())));
       const r = await db.from("manuals").upsert({
-        id, group_id: group.id, notion_page_id: pid, title, section, position: pos, removed: false,
+        id, group_id: group.id, notion_page_id: pid, title, section, parent_id: parent, position: pos, removed: false,
         is_section: isSection, content: isSection ? [] : content,
-        // Las subsecciones se revisan siempre: editar una hija no cambia la fecha de la madre.
-        edited_at: ctx.pages.length ? null : p.last_edited_time,
+        edited_at: isSection ? null : p.last_edited_time,
       }, { onConflict: "notion_page_id" });
       if (r.error) throw r.error;
       if (!isSection) updated++;
-      if (ctx.pages.length && depth < 3) await walk(ctx.pages, isSection ? title : section, depth + 1);
+      if (ctx.pages.length && depth < 3) await walk(ctx.pages, isSection ? title : section, isSection ? parent : (parent ?? id), depth + 1);
     }
   };
 
   const top = { db, manual: group.id, deadline, pages: [] as Block[] };
   await convert(await children(group.notion_page_id, deadline), top);
-  await walk(top.pages, null, 0);
+  await walk(top.pages, null, null, 0);
 
   // Solo se ocultan cuando el grupo se recorrio completo (si algo fallo, ya se lanzo el error antes).
   const gone = (known ?? []).filter((m) => !seen.includes(m.notion_page_id)).map((m) => m.id);

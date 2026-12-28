@@ -897,7 +897,7 @@
 
     async function load() {
       var g = await sb.from('manual_groups').select('*').order('position');
-      var m = await sb.from('manuals').select('id,group_id,section,is_section,title,position,edited_at,visible,removed,video_url,video_at').order('position');
+      var m = await sb.from('manuals').select('id,group_id,parent_id,section,is_section,title,position,edited_at,visible,removed,video_url,video_at').order('position');
       var last = await sb.from('manual_sync').select('started_at,ok,complete').order('id', { ascending: false }).limit(1);
       var bad = g.error || m.error || last.error;
       if (bad) return setMsg(out, 'err', 'No se pudo cargar: ' + friendly(bad));
@@ -924,14 +924,14 @@
 
       listBox.textContent = '';
       g.data.forEach(function (x) {
-        var list = m.data.filter(function (y) { return y.group_id === x.id && !y.is_section && !y.removed; });
+        var list = m.data.filter(function (y) { return y.group_id === x.id && !y.is_section && !y.removed && !y.parent_id; });
         var box = h('div', { class: 'box' }, h('h2', null, x.name + ' · ' + list.length));
         if (!list.length) box.append(h('p', { class: 'eyebrow' }, 'Sin manuales. Sincroniza para traerlos.'));
         list.forEach(function (y) {
           var video = h('input', { type: 'url', placeholder: 'Enlace del video en Drive', value: y.video_url || '', 'aria-label': 'Video de ' + y.title });
           var stale = y.video_at && y.edited_at && Date.parse(y.edited_at) > Date.parse(y.video_at);
           box.append(h('div', { class: 'row', style: 'flex-wrap:wrap' },
-            h('div', { class: 'grow' }, h('div', null, y.title), h('div', { class: 'sub' }, [y.section, stale ? 'Video por actualizar' : y.video_url ? 'Con video' : 'Sin video'].filter(Boolean).join(' · '))),
+            h('div', { class: 'grow' }, h('div', null, y.title), h('div', { class: 'sub' }, [y.section, m.data.filter(function (z) { return z.parent_id === y.id && !z.removed; }).length ? m.data.filter(function (z) { return z.parent_id === y.id && !z.removed; }).length + ' subpáginas' : '', stale ? 'Video por actualizar' : y.video_url ? 'Con video' : 'Sin video'].filter(Boolean).join(' · '))),
             btn(y.visible ? 'Visible' : 'Oculto', '', function () { save(sb.from('manuals').update({ visible: !y.visible }).eq('id', y.id)); }),
             h('div', { style: 'display:flex;gap:8px;flex-basis:100%' }, video, btn('Guardar video', '', function () {
               var v = video.value.trim();
