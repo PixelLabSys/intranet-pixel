@@ -105,7 +105,7 @@
     armIdle();
     var badge = null, main = h('main'), tabs = [
       ['banner', 'Banner', 'image'], ['menus', 'Menús', 'menu'], ['noticias', 'Noticias', 'megaphone'],
-      ['calendario', 'Calendario', 'calendar'], ['herramientas', 'Herramientas', 'gear'], ['accesos', 'Accesos', 'users'], ['admins', 'Administradores', 'shield'], ['ayuda', 'Ayuda', 'help']
+      ['calendario', 'Calendario', 'calendar'], ['herramientas', 'Herramientas', 'gear'], ['manuales', 'Manuales', 'book'], ['accesos', 'Accesos', 'users'], ['admins', 'Administradores', 'shield'], ['ayuda', 'Ayuda', 'help']
     ], btns = {};
     var aside = h('aside', null, logos()), tabsBox = h('nav', { class: 'tabs', 'aria-label': 'Módulos' });
     tabs.forEach(function (t) {
@@ -133,7 +133,7 @@
       current = k; Object.keys(btns).forEach(function (x) { btns[x].classList.toggle('on', x === k); });
       try { btns[k].scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
       main.textContent = '';
-      var mods = { banner: modBanner, menus: modMenus, noticias: modNews, calendario: modCalendar, herramientas: modTools, accesos: modAccess, admins: modAdmins, ayuda: modAyuda };
+      var mods = { banner: modBanner, menus: modMenus, noticias: modNews, calendario: modCalendar, herramientas: modTools, manuales: modManuals, accesos: modAccess, admins: modAdmins, ayuda: modAyuda };
       mods[k] ? mods[k](main, user) : modSoon(main, k);
     }
     show(h('div', { class: 'shell' }, aside, main));
@@ -865,6 +865,86 @@
   }
 
   /* ---------------- Accesos: quién puede ver la intranet ---------------- */
+  // ---------- Manuales (copia de Notion) ----------
+  function notionId(v) {
+    var m = String(v).trim().split(/[?#]/)[0].replace(/-/g, '').match(/[0-9a-f]{32}$/i);
+    return m ? m[0].toLowerCase() : '';
+  }
+  async function modManuals(root) {
+    root.append(h('p', { class: 'eyebrow' }, 'Procesos'), h('h1', null, 'Manuales'),
+      h('p', { class: 'sub' }, 'El contenido se escribe en Notion. Aquí eliges qué páginas se copian, sincronizas y pones los videos.'));
+    var out = h('div'), groupBox = h('div', { class: 'box' }), listBox = h('div'), info = h('p', { class: 'eyebrow' });
+    var sync = h('button', { class: 'b pri', type: 'button' }, 'Sincronizar ahora');
+    root.append(out, h('div', { class: 'box' }, h('h2', null, 'Sincronización'), info, h('div', { class: 'actions' }, sync)), groupBox, listBox);
+
+    sync.onclick = async function () {
+      busy(sync, true); setMsg(out, '', 'Leyendo Notion… puede tardar un par de minutos.');
+      var r = await sb.functions.invoke('sync_notion', { body: {} });
+      busy(sync, false);
+      if (r.error) {
+        var detail = ''; try { detail = (await r.error.context.json()).error; } catch (e) {}
+        return setMsg(out, 'err', 'No se pudo sincronizar. ' + (detail || friendly(r.error)));
+      }
+      var d = r.data;
+      if (!d.ok) setMsg(out, 'err', 'Hubo errores: ' + d.errors.join(' · '));
+      else if (!d.complete) setMsg(out, '', 'Se copiaron ' + d.updated + ' manuales y faltan más. Pulsa "Sincronizar ahora" otra vez.');
+      else setMsg(out, 'ok', 'Listo. Manuales actualizados: ' + d.updated + '.');
+      load();
+    };
+
+    function btn(text, cls, fn) { var b = h('button', { class: 'b ' + (cls || ''), type: 'button' }, text); b.onclick = fn; return b; }
+    async function save(q) { var r = await q; if (r.error) return setMsg(out, 'err', friendly(r.error)); setMsg(out, 'ok', 'Guardado.'); load(); }
+
+    async function load() {
+      var g = await sb.from('manual_groups').select('*').order('position');
+      var m = await sb.from('manuals').select('id,group_id,section,is_section,title,position,edited_at,visible,removed,video_url,video_at').order('position');
+      var last = await sb.from('manual_sync').select('started_at,ok,complete').order('id', { ascending: false }).limit(1);
+      var bad = g.error || m.error || last.error;
+      if (bad) return setMsg(out, 'err', 'No se pudo cargar: ' + friendly(bad));
+      var l = last.data[0];
+      info.textContent = l ? 'Última: ' + new Date(l.started_at).toLocaleString('es-CO') + (l.ok === false ? ' · con errores' : l.complete === false ? ' · incompleta' : '') : 'Todavía no se ha sincronizado.';
+
+      groupBox.textContent = '';
+      var name = h('input', { type: 'text', maxlength: 60, placeholder: 'Nombre del grupo' }), link = h('input', { type: 'url', placeholder: 'Enlace de la página en Notion' });
+      var add = btn('Agregar grupo', 'pri', function () {
+        var id = notionId(link.value);
+        if (!name.value.trim()) return setMsg(out, 'err', 'Escribe el nombre del grupo.');
+        if (!id) return setMsg(out, 'err', 'Pega el enlace de la página (Notion: ••• → Copiar enlace).');
+        save(sb.from('manual_groups').insert({ name: name.value.trim(), notion_page_id: id, position: g.data.length }));
+      });
+      groupBox.append(h('h2', null, 'Grupos'));
+      g.data.forEach(function (x) {
+        groupBox.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', null, x.name)),
+          btn(x.visible ? 'Visible' : 'Oculto', '', function () { save(sb.from('manual_groups').update({ visible: !x.visible }).eq('id', x.id)); }),
+          btn('Quitar', 'dng', function () {
+            if (confirm('¿Quitar el grupo "' + x.name + '"? Se borran de la intranet sus manuales y los enlaces de video. Notion no se toca.')) save(sb.from('manual_groups').delete().eq('id', x.id));
+          })));
+      });
+      groupBox.append(field('Nombre', name), field('Enlace de Notion', link), h('div', { class: 'actions' }, add));
+
+      listBox.textContent = '';
+      g.data.forEach(function (x) {
+        var list = m.data.filter(function (y) { return y.group_id === x.id && !y.is_section && !y.removed; });
+        var box = h('div', { class: 'box' }, h('h2', null, x.name + ' · ' + list.length));
+        if (!list.length) box.append(h('p', { class: 'eyebrow' }, 'Sin manuales. Sincroniza para traerlos.'));
+        list.forEach(function (y) {
+          var video = h('input', { type: 'url', placeholder: 'Enlace del video en Drive', value: y.video_url || '', 'aria-label': 'Video de ' + y.title });
+          var stale = y.video_at && y.edited_at && Date.parse(y.edited_at) > Date.parse(y.video_at);
+          box.append(h('div', { class: 'row', style: 'flex-wrap:wrap' },
+            h('div', { class: 'grow' }, h('div', null, y.title), h('div', { class: 'sub' }, [y.section, stale ? 'Video por actualizar' : y.video_url ? 'Con video' : 'Sin video'].filter(Boolean).join(' · '))),
+            btn(y.visible ? 'Visible' : 'Oculto', '', function () { save(sb.from('manuals').update({ visible: !y.visible }).eq('id', y.id)); }),
+            h('div', { style: 'display:flex;gap:8px;flex-basis:100%' }, video, btn('Guardar video', '', function () {
+              var v = video.value.trim();
+              if (v && !/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+/.test(v)) return setMsg(out, 'err', 'Pega el enlace de un archivo de Drive (https://drive.google.com/file/d/…).');
+              save(sb.from('manuals').update({ video_url: v || null }).eq('id', y.id));
+            }))));
+        });
+        listBox.append(box);
+      });
+    }
+    load();
+  }
+
   async function modAccess(root, me) {
     root.append(h('p', { class: 'eyebrow' }, 'Acceso'), h('h1', null, 'Quién puede ver la intranet'),
       h('p', { class: 'sub' }, 'Entra con Google quien tenga un correo de estos dominios o esté en la lista de correos. Los administradores siempre pueden entrar.'));
